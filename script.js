@@ -36,9 +36,9 @@ const salas = [
 ];
 
 const planes = [
-  { nombre: "Landing", desde: true, precio: "$150", desc: "Una página para presentar tu marca o servicio.", puntos: ["Diseño a medida", "Responsive", "Publicación en línea"] },
-  { nombre: "Mejora web", desde: true, precio: "$250", desc: "Rediseño de tu sitio actual.", puntos: ["Nuevo diseño visual", "Más velocidad", "Adaptado a celular"] },
-  { nombre: "App PWA", desde: true, precio: "$600", desc: "Aplicación instalable para tu negocio.", puntos: ["Se instala en el celular", "Panel de gestión", "Base de datos en la nube"], destacado: true },
+  { nombre: "Landing", desde: true, precio: "$80", desc: "Una página para presentar tu marca o servicio.", puntos: ["Diseño a medida", "Responsive", "Publicación en línea"] },
+  { nombre: "Mejora web", desde: true, precio: "$2175", desc: "Rediseño de tu sitio actual.", puntos: ["Nuevo diseño visual", "Más velocidad", "Adaptado a celular"] },
+  { nombre: "App PWA", desde: true, precio: "$400", desc: "Aplicación instalable para tu negocio.", puntos: ["Se instala en el celular", "Panel de gestión", "Base de datos en la nube"], destacado: true },
   { nombre: "A medida", precio: "A convenir", desc: "¿Algo distinto? Lo conversamos.", puntos: ["Alcance a tu medida", "Reunión inicial", "Presupuesto claro"] }
 ];
 // Datos que suben al entrar en pantalla. Salen de tus propios proyectos, así que siempre son verdad.
