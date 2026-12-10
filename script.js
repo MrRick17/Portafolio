@@ -202,8 +202,11 @@ if (location.hash || reducido || (introVista && !/[?&]intro\b/.test(location.sea
   const videoListo = new Promise((r) => {
     if (video.readyState >= 3) return r(true);
     video.addEventListener("canplay", () => r(true), { once: true });
+    video.addEventListener("playing", () => r(true), { once: true });
     video.addEventListener("error", () => r(false), { once: true });
-    setTimeout(() => r(video.readyState >= 2), 4000);
+    // En celular el video no se descarga hasta que se intenta reproducir (aunque tenga preload)
+    video.play().catch(() => {});
+    setTimeout(() => r(video.readyState >= 2), 6000);
   });
 
   videoListo.then((hayVideo) => {
