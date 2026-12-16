@@ -27,10 +27,11 @@
 </head>
 <body class="cargando">
   <div class="progreso" id="progreso" aria-hidden="true"></div>
-  <noscript><style>.cargando .nav,.cargando h1,.cargando .hero p{opacity:1;visibility:visible}.contador{display:none}</style></noscript>
+  <button class="saltar" id="saltar" type="button">Saltar intro ›</button>
+  <noscript><style>.cargando .nav,.cargando h1,.cargando .hero p{opacity:1;visibility:visible}.contador{display:none}.escena,.saltar{display:none}</style></noscript>
   <header class="nav">
     <a href="#inicio">Richard V.</a>
-    <nav><a href="#servicios">Trabajo</a><a href="#planes">Planes</a><a href="#sobre-mi">Sobre mí</a></nav>
+    <nav><a href="#servicios">Trabajo</a><a href="#sistemas">Sistemas</a><a href="#planes">Planes</a><a href="#sobre-mi">Sobre mí</a></nav>
     <div class="nav-der">
       <button class="tema" id="tema" type="button" aria-label="Modo oscuro" aria-pressed="false">
         <svg class="luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
@@ -51,8 +52,8 @@
     </section>
     <div class="cinta" aria-label="Tecnologías y herramientas que manejo">
       <div class="cinta-pista">
-        <div class="cinta-grupo"><span>HTML5</span><span>CSS3</span><span>SCSS</span><span>JavaScript</span><span>Python</span><span>C</span><span>Firebase</span><span>FastAPI</span><span>PWA</span><span>UI responsive</span><span>Diseño de interfaces</span></div>
-        <div class="cinta-grupo" aria-hidden="true"><span>HTML5</span><span>CSS3</span><span>SCSS</span><span>JavaScript</span><span>Python</span><span>C</span><span>Firebase</span><span>FastAPI</span><span>PWA</span><span>UI responsive</span><span>Diseño de interfaces</span></div>
+        <div class="cinta-grupo"><span>HTML5</span><span>CSS3</span><span>SCSS</span><span>JavaScript</span><span>Python</span><span>C</span><span>Firebase</span><span>FastAPI</span><span>PWA</span><span>Windows</span><span>Linux</span><span>Instalación de sistemas</span><span>Prompts e IA</span><span>UI responsive</span><span>Diseño de interfaces</span></div>
+        <div class="cinta-grupo" aria-hidden="true"><span>HTML5</span><span>CSS3</span><span>SCSS</span><span>JavaScript</span><span>Python</span><span>C</span><span>Firebase</span><span>FastAPI</span><span>PWA</span><span>Windows</span><span>Linux</span><span>Instalación de sistemas</span><span>Prompts e IA</span><span>UI responsive</span><span>Diseño de interfaces</span></div>
       </div>
     </div>
 
@@ -61,6 +62,71 @@
       <h2>Lo que puedo hacer <em>por ti</em></h2>
       <p class="pista-puertas">Elige una puerta para entrar</p>
       <div class="puertas" id="puertas"></div>
+    </section>
+
+    <!-- Escena de scroll: la palabra se acerca, la pantalla se hace negra y aparecen sistemas + Python/IA -->
+    <section id="sistemas" class="escena" aria-label="Instalación de sistemas, Python e inteligencia artificial">
+      <div class="escena-pin">
+        <div class="z-capa z-claro">
+          <p class="z-pre">Pero no todo es <em>código</em></p>
+          <h2 class="z-palabra">Sistemas</h2>
+          <p class="z-sigue" aria-hidden="true">Sigue bajando</p>
+          <p class="z-final">Código, sistemas e IA.<br><em>Todo en una sola persona.</em></p>
+        </div>
+        <div class="z-capa z-negro">
+          <div class="z-palabra" aria-hidden="true">Sistemas</div>
+          <div class="escenario">
+            <div class="etapa so" id="etapa-so">
+              <header class="e-cab">
+                <span class="e-eti">Instalación y soporte</span>
+                <h3>Instalo, formateo y <em>dejo todo listo.</em></h3>
+                <p>Windows y Linux, con todos los drivers y controladores.</p>
+              </header>
+              <div class="vent" id="vent">
+                <div class="vent-barra">
+                  <i></i><i></i><i></i><span id="vent-titulo">Instalación de Windows</span>
+                  <div class="tabs" role="tablist" aria-label="Sistema operativo">
+                    <button type="button" role="tab" data-so="win" aria-selected="true">Windows</button>
+                    <button type="button" role="tab" data-so="linux" aria-selected="false">Linux</button>
+                  </div>
+                </div>
+                <div class="vent-cuerpo">
+                  <div class="vent-izq">
+                    <div class="so-logo" id="so-logo"></div>
+                    <div class="pct"><b id="pct">0</b><span>%</span></div>
+                    <div class="barra"><div class="barra-in" id="barra"></div></div>
+                    <p class="estado" id="estado">Preparando…</p>
+                  </div>
+                  <div class="vent-der">
+                    <ol class="pasos-so" id="pasos-so"></ol>
+                    <div class="drivers"><span class="drivers-t">Controladores</span><ul id="drivers"></ul></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="etapa ia" id="etapa-ia">
+              <header class="e-cab">
+                <span class="e-eti">Y además</span>
+                <h3>Python e <em>inteligencia artificial.</em></h3>
+                <p>Backends con FastAPI, prompts bien pensados e IA integrada en mis apps.</p>
+              </header>
+              <div class="ia-grid">
+                <div class="vent codigo">
+                  <div class="vent-barra"><i></i><i></i><i></i><span>analizar.py</span></div>
+                  <pre class="cod" id="cod"></pre>
+                </div>
+                <div class="chat">
+                  <div class="burbuja yo" id="b1"><small>Prompt</small>Resume las ventas de la semana y dime qué puedo mejorar.</div>
+                  <div class="burbuja ia" id="b2"><small>IA · ejemplo</small>Tus ventas subieron frente a la semana anterior. Conviene reforzar los productos con mejor margen.</div>
+                  <ul class="chips" id="chips"></ul>
+                  <p class="sello-sam" id="sello"><b>Samsung Innovation Campus</b> · Python, Ciencia de Datos e IA · en curso</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="planes" class="seccion planes">
@@ -80,6 +146,7 @@
         <div>
           <p>Me encanta que una web o una aplicación se sienta premium y sea llamativa, porque lo primero que ve la gente es lo que decide si se queda. Por eso cuido cada detalle: el espacio, la tipografía, el movimiento.</p>
           <p>Pero no me quedo en lo bonito: también tiene que cargar rápido, ser fácil de usar y verse bien en el celular.</p>
+          <p>Y cuando el equipo falla, también lo arreglo: instalo y formateo Windows y Linux con todos sus controladores, y trabajo con Python e inteligencia artificial.</p>
           <ul class="valores"><li>Premium</li><li>Llamativo</li><li>Funcional</li></ul>
         </div>
       </div>
@@ -96,7 +163,7 @@
     <h2>¿Tienes un proyecto?<br><span class="suave">Construyámoslo.</span></h2>
     <a class="correo" href="mailto:richardjose.vt@gmail.com">richardjose.vt@gmail.com</a>
     <div class="botones"><a class="cv" href="cv-richard.pdf" download>Descargar mi CV</a></div>
-    <div class="enlaces"><a href="https://github.com/mrrick17" target="_blank" rel="noopener">GitHub</a><a href="#inicio">Volver arriba</a></div>
+    <div class="enlaces"><a href="https://github.com/mrrick17" target="_blank" rel="noopener">GitHub</a><a href="?intro">Ver la intro otra vez</a><a href="#inicio">Volver arriba</a></div>
     <small>© 2026 Richard V.</small>
   </footer>
 

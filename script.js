@@ -1,7 +1,7 @@
 // ===== Ajustes =====
 const WHATSAPP = "584144008417"; // tu número con código de país, sin + ni espacios (ej. "584121234567")
 const MENSAJE_WA = "Hola Richard, vi tu portafolio y me gustaría hablar de un proyecto.";
-const RECORTE = 0.5; // segundos que se quitan al final del video
+const RECORTE = 0.3; // segundos que se quitan al final del video
 
 // ===== Datos =====
 // tipo: "web" (marco de navegador) o "tel" (marco de celular). Sin imagen se muestra un espacio vacío.
@@ -24,21 +24,22 @@ const proyectos = {
 
 // Cada puerta es una sala: cambia textos y qué proyectos muestra
 const salas = [
-  { id: "web", titulo: "Mejoras web", color: "#2f5bd8", tema: "azul", num: "01",
+  { id: "web", titulo: "Mejoras web", ver: "Rediseños de sitios web", color: "#141414", tema: "negro", num: "01",
     frase: "Tomo tu web actual y la convierto en una más rápida, clara y atractiva.",
     puntos: ["Rediseño visual", "Mejor rendimiento", "Adaptada a celular"], proyectos: ["past", "ktsu", "pig"] },
-  { id: "pwa", titulo: "Apps web PWA", color: "#7b1e3a", tema: "vino", num: "02",
+  { id: "pwa", titulo: "Apps web PWA", ver: "Aplicaciones instalables", color: "#6a6a6f", tema: "grafito", num: "02",
     frase: "Aplicaciones que se instalan como una app y se usan desde el celular.",
     puntos: ["Instalables", "Panel de gestión", "Datos en la nube"], proyectos: ["nexventas", "core", "vextor"] },
-  { id: "marca", titulo: "Landing y marca", color: "#2f7d5a", tema: "verde", num: "03",
+  { id: "marca", titulo: "Landing y marca", ver: "Landing pages y marcas", color: "#141414", tema: "tinta", num: "03",
     frase: "Una página clara que presenta tu marca y lleva a la acción.",
     puntos: ["Diseño a medida", "Mobile first", "Publicación en línea"], proyectos: ["sinapis"] }
 ];
 
 const planes = [
   { nombre: "Landing", desde: true, precio: "$80", desc: "Una página para presentar tu marca o servicio.", puntos: ["Diseño a medida", "Responsive", "Publicación en línea"] },
-  { nombre: "Mejora web", desde: true, precio: "$2175", desc: "Rediseño de tu sitio actual.", puntos: ["Nuevo diseño visual", "Más velocidad", "Adaptado a celular"] },
+  { nombre: "Mejora web", desde: true, precio: "$275", desc: "Rediseño de tu sitio actual.", puntos: ["Nuevo diseño visual", "Más velocidad", "Adaptado a celular"] },
   { nombre: "App PWA", desde: true, precio: "$400", desc: "Aplicación instalable para tu negocio.", puntos: ["Se instala en el celular", "Panel de gestión", "Base de datos en la nube"], destacado: true },
+  { nombre: "Formateo e instalación", precio: "A convenir", desc: "Tu equipo como nuevo, listo para usar.", puntos: ["Windows o Linux", "Todos los drivers y controladores", "Programas y actualizaciones"] },
   { nombre: "A medida", precio: "A convenir", desc: "¿Algo distinto? Lo conversamos.", puntos: ["Alcance a tu medida", "Reunión inicial", "Presupuesto claro"] }
 ];
 // Datos que suben al entrar en pantalla. Salen de tus propios proyectos, así que siempre son verdad.
@@ -49,7 +50,7 @@ const datos = [
   { valor: Object.keys(proyectos).length, etiqueta: "Proyectos" },
   { valor: Object.values(proyectos).filter((p) => p.url).length, etiqueta: "En línea" },
   { valor: cuenta("pwa"), etiqueta: "Apps PWA" },
-  { valor: 9, etiqueta: "Tecnologías" } // las de la cinta de arriba
+  { valor: document.querySelectorAll(".cinta-grupo:first-child span").length, etiqueta: "Habilidades" } // salen de la cinta de arriba
 ];
 
 const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -79,8 +80,9 @@ let puertaAbierta = null, ocupada = false;
 
 contenedorPuertas.innerHTML = salas.map((s) => `
   <button class="puerta" data-id="${s.id}" style="--c:${s.color}" aria-label="Entrar a ${s.titulo}">
-    <span class="marco"><i class="hueco"></i><span class="arco"><em class="placa">${s.num}</em><b class="pomo"></b></span></span>
+    <span class="marco"><i class="hueco"></i><span class="arco"><em class="placa">${s.num}</em><b class="pomo"></b><span class="toca"><i></i>Toca para ver</span></span></span>
     <span class="nombre-puerta">${s.titulo}</span>
+    <span class="que-ver">${s.ver}</span>
   </button>`).join("");
 
 const recorte = (boton) => {
@@ -188,7 +190,9 @@ const terminar = (conIntro) => {
 
 // La intro completa se ve la primera vez (y una vez por semana). Para verla de nuevo: añade ?intro a la dirección
 const introVista = (() => { try { return Date.now() - Number(localStorage.getItem("intro")) < 6048e5; } catch (e) { return false; } })();
-if (location.hash || reducido || (introVista && !/[?&]intro\b/.test(location.search))) {
+const pideIntro = /[?&]intro\b/.test(location.search);
+if (pideIntro) history.replaceState(null, "", location.pathname); // limpia la dirección para que al recargar no se repita
+if (location.hash || reducido || (introVista && !pideIntro)) {
   document.body.classList.add("intro-saltada");
   video.removeAttribute("src"); video.load(); // no descarga el video si no se va a usar
   terminar();
@@ -206,8 +210,11 @@ if (location.hash || reducido || (introVista && !/[?&]intro\b/.test(location.sea
     video.addEventListener("error", () => r(false), { once: true });
     // En celular el video no se descarga hasta que se intenta reproducir (aunque tenga preload)
     video.play().catch(() => {});
-    setTimeout(() => r(video.readyState >= 2), 6000);
+    setTimeout(() => r(video.readyState >= 2), 3000);
   });
+
+  let saltado = false; // el botón "Saltar intro" acelera el contador
+  document.getElementById("saltar").addEventListener("click", () => { saltado = true; });
 
   videoListo.then((hayVideo) => {
     if (hayVideo) {
@@ -220,12 +227,12 @@ if (location.hash || reducido || (introVista && !/[?&]intro\b/.test(location.sea
     const paso = (ahora) => {
       const delta = Math.min(ahora - (anterior ?? ahora), 100);
       anterior = ahora;
-      valor = Math.min(valor + delta / duracion * 100, paginaLista ? 100 : 99);
+      valor = Math.min(valor + delta / duracion * 100 * (saltado ? 6 : 1), paginaLista ? 100 : 99);
       contador.textContent = Math.floor(valor);
       document.body.style.setProperty("--p", valor + "%");
       if (valor < 100) return requestAnimationFrame(paso);
       if (hayVideo) { video.pause(); video.currentTime = finVideo(); }
-      setTimeout(() => terminar(true), 500);
+      setTimeout(() => terminar(true), 250);
     };
     requestAnimationFrame(paso);
   });
@@ -628,3 +635,156 @@ sala.addEventListener("keydown", (e) => {
   const t = e.target.closest?.("[data-privado]");
   if (t && t === e.target && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirModal(t.dataset.privado, t); }
 });
+
+// =====================================================
+// ESCENA DE SCROLL: "Sistemas" se acerca -> pantalla negra -> instalación (Windows/Linux) -> Python + IA
+// Todo avanza con el scroll. Si el usuario prefiere menos movimiento, se muestra estática y completa.
+// =====================================================
+{
+  const escena = document.getElementById("sistemas");
+  const pin = escena.querySelector(".escena-pin");
+  const negro = escena.querySelector(".z-negro");
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const tramo = (p, a, b) => clamp((p - a) / (b - a)); // 0..1 mientras p va de a a b
+  const facil = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  // --- Editable: sistemas, pasos y controladores que se muestran ---
+  const SISTEMAS = {
+    win: { titulo: "Instalación de Windows", paso: "Instalando Windows", logo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.5 4.5v7H3zM11.5 4.4 21 3v8.5h-9.500zM3 12.500h7.500v7L3 18.500zM11.500 12.500H21V21l-9.500-1.400z"/></svg>' },
+    linux: { titulo: "Instalación de Linux", paso: "Instalando Linux", logo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7.500 9.500 3 2.500-3 2.500M13 15h4"/></svg>' }
+  };
+  const PASOS = ["Respaldo de tus archivos", "Formateo y particiones", null, "Controladores de video, audio, red y chipset", "Actualizaciones y programas", "Pruebas finales"];
+  const DRIVERS = ["Video", "Audio", "Wi-Fi y red", "Chipset", "Bluetooth", "Cámara", "Touchpad", "Impresora"];
+  const CHIPS = ["Python", "FastAPI", "Prompts", "Integración de IA", "Ciencia de datos"];
+
+  // Código de ejemplo: cada token lleva su color (k = palabra clave, s = texto, f = función, c = comentario)
+  const CODIGO = [
+    [["k", "from"], [" fastapi "], ["k", "import"], [" FastAPI"]],
+    [["k", "from"], [" google "], ["k", "import"], [" genai"]],
+    [[""]],
+    [["app = "], ["f", "FastAPI"], ["()"]],
+    [["cliente = genai."], ["f", "Client"], ["()"]],
+    [[""]],
+    [["f", "@app.post"], ["("], ["s", '"/analizar"'], [")"]],
+    [["k", "def"], [" "], ["f", "analizar"], ["(ventas: "], ["f", "list"], ["):"]],
+    [["    prompt = "], ["s", 'f"Resume estas ventas: {ventas}"']],
+    [["    r = cliente.models."], ["f", "generate_content"], ["("]],
+    [["        model=MODELO, contents=prompt)"]],
+    [["    "], ["k", "return"], [" {"], ["s", '"resumen"'], [": r.text}"]]
+  ];
+  const TOTAL_CODIGO = CODIGO.reduce((n, l) => n + l.reduce((m, t) => m + t[t.length - 1].length, 0) + 1, 0);
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function codigoHasta(n) {
+    let html = "", resto = n;
+    for (const linea of CODIGO) {
+      for (const tk of linea) {
+        const clase = tk.length > 1 ? tk[0] : "", texto = tk[tk.length - 1];
+        if (resto <= 0) return html;
+        const parte = texto.slice(0, resto);
+        html += clase ? `<span class="${clase}">${esc(parte)}</span>` : esc(parte);
+        resto -= texto.length;
+      }
+      if (resto <= 0) return html;
+      html += "\n"; resto -= 1;
+    }
+    return html;
+  }
+
+  // --- Armado ---
+  const el = (id) => document.getElementById(id);
+  const listaPasos = el("pasos-so"), listaDrivers = el("drivers"), listaChips = el("chips");
+  let soActual = "win";
+  const textoPaso = (i) => PASOS[i] || SISTEMAS[soActual].paso;
+  const construirPasos = () => { listaPasos.innerHTML = PASOS.map((_, i) => `<li data-i="${i}">${textoPaso(i)}</li>`).join(""); };
+  construirPasos();
+  listaDrivers.innerHTML = DRIVERS.map((d) => `<li>${d}</li>`).join("");
+  listaChips.innerHTML = CHIPS.map((c) => `<li>${c}</li>`).join("");
+  const pasosLi = [...listaPasos.children], driversLi = [...listaDrivers.children], chipsLi = [...listaChips.children];
+
+  function elegirSO(clave) {
+    soActual = clave;
+    escena.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.so === clave));
+    el("vent-titulo").textContent = SISTEMAS[clave].titulo;
+    el("so-logo").innerHTML = SISTEMAS[clave].logo;
+    pasosLi[2].textContent = textoPaso(2);
+    const v = el("vent");
+    v.classList.remove("cambia"); v.offsetWidth; v.classList.add("cambia");
+    ultimoEstado = "";
+    pintar();
+  }
+  escena.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) elegirSO(b.dataset.so); });
+
+  // --- Estado según el progreso del scroll ---
+  const cod = el("cod");
+  let ultimoCod = -1, ultimoEstado = "";
+  const maxIris = () => Math.hypot(innerWidth, innerHeight) / 2 * 1.04;
+  const mostrar = (nodo, entra, sale) => {
+    const o = entra * (1 - sale);
+    nodo.style.opacity = o.toFixed(3);
+    nodo.style.transform = `translateY(${((1 - entra) * 36 - sale * 36).toFixed(1)}px) scale(${(1 + (1 - entra) * .04 - sale * .04).toFixed(4)})`;
+    nodo.style.visibility = o > .01 ? "visible" : "hidden";
+  };
+
+  function aplicar(v, escrito, bub1, bub2, chipsN, sello) {
+    const pct = Math.round(v * 100);
+    const activo = Math.min(Math.floor(v * PASOS.length), PASOS.length - 1);
+    const estado = `${pct}|${activo}|${soActual}`;
+    if (estado !== ultimoEstado) {
+      ultimoEstado = estado;
+      el("pct").textContent = String(pct).padStart(2, "0");
+      el("barra").style.transform = `scaleX(${v})`;
+      pasosLi.forEach((li, i) => {
+        li.classList.toggle("hecho", v >= (i + 1) / PASOS.length);
+        li.classList.toggle("activo", v < 1 && i === activo);
+      });
+      el("estado").textContent = v >= 1 ? "Listo: tu equipo, como nuevo." : v <= 0 ? "Preparando…" : `${textoPaso(activo)}…`;
+      driversLi.forEach((li, j) => li.classList.toggle("ok", v >= .5 + j * .06));
+    }
+    const n = Math.round(TOTAL_CODIGO * escrito);
+    if (n !== ultimoCod) { ultimoCod = n; cod.innerHTML = codigoHasta(n); cod.classList.toggle("escribiendo", escrito > 0 && escrito < 1); }
+    el("b1").classList.toggle("on", bub1);
+    el("b2").classList.toggle("on", bub2);
+    chipsLi.forEach((c, j) => c.classList.toggle("on", chipsN > j));
+    el("sello").classList.toggle("on", sello);
+  }
+
+  const estatica = reducido;
+  if (estatica) escena.classList.add("estatica");
+
+  function pintar() {
+    if (estatica) { aplicar(1, 1, true, true, CHIPS.length, true); return; }
+    const r = escena.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > innerHeight + 200) return; // fuera de pantalla
+    const total = escena.offsetHeight - innerHeight;
+    const p = total > 0 ? clamp(-r.top / total) : 0;
+
+    // 1) La palabra se acerca y un círculo negro crece desde el centro
+    const z = Math.exp(Math.log(34) * facil(tramo(p, 0, .24)));
+    pin.style.setProperty("--z", z.toFixed(3));
+    pin.style.setProperty("--wo", (1 - tramo(p, .11, .17)).toFixed(3));
+    pin.style.setProperty("--wc", Math.round(255 * (1 - tramo(p, .1, .17)))); // la palabra blanca se funde con el negro
+    pin.style.setProperty("--pre", (1 - tramo(p, 0, .05)).toFixed(3));
+    pin.style.setProperty("--fin", tramo(p, .965, .995).toFixed(3));
+    const abre = facil(tramo(p, .04, .14)), cierra = facil(tramo(p, .93, .985));
+    const radio = maxIris() * abre * (1 - cierra);
+    negro.style.clipPath = `circle(${radio.toFixed(1)}px at 50% 50%)`;
+    negro.style.visibility = radio > .5 ? "visible" : "hidden";
+
+    // 2) Instalación (el scroll mueve el avance) -> 3) Python + IA
+    mostrar(el("etapa-so"), tramo(p, .22, .28), tramo(p, .6, .66));
+    mostrar(el("etapa-ia"), tramo(p, .66, .72), tramo(p, .895, .93));
+    aplicar(
+      tramo(p, .28, .585),
+      tramo(p, .715, .79),
+      p > .79, p > .82,
+      p < .85 ? 0 : Math.floor((p - .85) / .01) + 1,
+      p > .89
+    );
+  }
+
+  let esperando = false;
+  const alScroll = () => { if (!esperando) { esperando = true; requestAnimationFrame(() => { esperando = false; pintar(); }); } };
+  addEventListener("scroll", alScroll, { passive: true });
+  addEventListener("resize", pintar);
+  elegirSO("win");
+}
